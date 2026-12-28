@@ -1,0 +1,52 @@
+name: Build Flutter
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-chess-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload Web (Optional)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          flutter build web
+          echo 'Build web to ${{ github.sha }}'
+
+      - name: Upload Web Artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-chess-web
+          path: build/web
